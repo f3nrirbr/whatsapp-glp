@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador de Engenharia Social | Security Awareness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Padrão de fundo WhatsApp Dark Mode */
+        .whatsapp-bg {
+            background-color: #0b141a;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+                              radial-gradient(rgba(255, 255, 255, 0.03) 1px, #0b141a 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        /* Animação suave de entrada das mensagens */
+        @keyframes msgPop {
+            0% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .msg-animate {
+            animation: msgPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Pontos animados de "digitando..." */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Ondas sonoras animadas do balão de áudio */
+        @keyframes wavePulse {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            transform-origin: center;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .wave-bar.is-playing {
+            animation: wavePulse 0.7s infinite ease-in-out;
+        }
+
+        /* Barra de rolagem discreta */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 selection:bg-emerald-500 selection:text-white">
+
+    <!-- Container Principal (Formato Smartphone no Desktop / Tela Cheia no Celular) -->
+    <main id="app-shell" class="w-full sm:max-w-[430px] h-[100dvh] sm:h-[830px] sm:max-h-[93vh] bg-[#0f172a] sm:rounded-[2.25rem] sm:border sm:border-slate-800 sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col relative">
+
+        <!-- ========================================== -->
+        <!-- TELA 1: BOAS-VINDAS / ENTRADA DO NOME      -->
+        <!-- ========================================== -->
+        <section id="screen-onboarding" class="flex-1 flex flex-col justify-between p-6 sm:p-8 bg-gradient-to-b from-slate-900 via-[#0b1120] to-slate-950 relative overflow-y-auto">
+            <!-- Brilhos decorativos -->
+            <div class="absolute -top-24 -left-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-1/3 -right-24 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Cabeçalho -->
+            <div class="relative z-10 pt-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Security Awareness • Simulação Prática
+                </div>
+
+                <div class="mt-7 mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg">
+                    <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                    Engenharia Social na Prática
+                </h1>
+                <p class="mt-3 text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Você acabou de receber uma mensagem urgente de um número desconhecido. Como você reage sob pressão? Teste seus reflexos em menos de 1 minuto.
+                </p>
+            </div>
+
+            <!-- Formulário de Nome (100% em memória JS) -->
+            <div class="relative z-10 my-6 space-y-4">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 shadow-inner">
+                    <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        Seu primeiro nome
+                    </label>
+                    <input
+                        type="text"
+                        id="input-name"
+                        maxlength="24"
+                        autocomplete="off"
+                        placeholder="Ex: Carlos, Ana..."
+                        class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition text-base"
+                    >
+                    <p id="name-error" class="hidden mt-2 text-xs text-rose-400 font-medium">
+                        Digite seu primeiro nome para iniciar a simulação.
+                    </p>
+                    <div class="mt-3 flex items-start gap-2 text-[11px] text-slate-500 leading-snug">
+                        <svg class="w-4 h-4 text-emerald-400/80 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        <span>Zero banco de dados: o nome fica apenas na memória temporária da página durante a dinâmica.</span>
+                    </div>
+                </div>
+
+                <button
+                    id="btn-start"
+                    type="button"
+                    class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-base shadow-[0_10px_25px_-5px_rgba(16,185,129,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <span>Entrar na Simulação</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Dica de Som -->
+            <div class="relative z-10 text-center pb-1">
+                <p class="text-[11px] text-slate-500">
+                    🔊 Aumente o volume do celular para ouvir notificações e mensagens de voz.
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TELA 2: INTERFACE DE CHAT ESTILO WHATSAPP  -->
+        <!-- ========================================== -->
+        <section id="screen-chat" class="hidden flex-1 flex flex-col h-full bg-[#0b141a]">
+            <!-- Barra Superior WhatsApp -->
+            <header class="bg-[#202c33] px-3 py-2.5 flex items-center justify-between border-b border-white/5 shrink-0 z-20 shadow-md">
+                <div class="flex items-center gap-2.5">
+                    <!-- Botão Voltar (Reinicia) -->
+                    <button id="btn-chat-back" type="button" title="Voltar ao início" aria-label="Voltar ao início" class="text-slate-300 p-1.5 rounded-full hover:bg-white/10 active:scale-95 transition cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Avatar Genérico (Silhueta) -->
+                    <div class="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center overflow-hidden shrink-0">
+                        <svg class="w-6 h-6 text-slate-300 mt-1" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                        </svg>
+                    </div>
+
+                    <!-- Número e Status -->
+                    <div class="leading-tight">
+                        <h2 class="text-slate-100 font-semibold text-[15px] tracking-tight">+55 47 99841-7209</h2>
+                        <p id="contact-status" class="text-xs text-emerald-400 font-medium transition-all">online</p>
+                    </div>
+                </div>
+
+                <!-- Ícones decorativos de chamada -->
+                <div class="flex items-center gap-3 text-slate-300 pr-1">
+                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                </div>
+            </header>
+
+            <!-- Histórico de Mensagens -->
+            <div id="chat-messages" class="flex-1 whatsapp-bg p-3.5 overflow-y-auto space-y-2.5 flex flex-col">
+                <!-- Banner de aviso WhatsApp -->
+                <div id="crypto-notice" class="mx-auto my-1 max-w-[92%] bg-[#182229]/95 border border-amber-500/15 rounded-xl px-3 py-2 text-center shadow-sm">
+                    <p class="text-[11px] text-amber-200/80 leading-snug">
+                        🔒 As mensagens são protegidas com criptografia de ponta a ponta. <span class="underline">Número não salvo nos seus contatos.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Balão visual de "digitando..." -->
+            <div id="typing-bubble" class="hidden whatsapp-bg px-3.5 pb-2">
+                <div class="inline-flex items-center gap-1.5 bg-[#202c33] px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow">
+                    <span class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></span>
+                </div>
+            </div>
+
+            <!-- Área Inferior de Respostas Rápidas -->
+            <div id="chat-actions" class="bg-[#182229] border-t border-white/10 p-3 shrink-0 z-20">
+                <p id="action-prompt" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-1">
+                    Conectando...
+                </p>
+                <div id="action-buttons" class="flex flex-col gap-2">
+                    <!-- Opções dinâmicas -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TELA 3: DEBRIEFING / ANÁLISE DE SEGURANÇA  -->
+        <!-- ========================================== -->
+        <section id="screen-debrief" class="hidden flex-1 flex flex-col bg-slate-950 overflow-y-auto p-5 sm:p-6">
+            <!-- Banner de Impacto (Vermelho, Laranja/Amarelo ou Verde) -->
+            <div id="debrief-banner" class="rounded-2xl p-5 border shadow-lg mb-5"></div>
+
+            <!-- Os 3 Gatilhos Psicológicos Explorados -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                    Os 3 Gatilhos Psicológicos Usados no Golpe
+                </h3>
+                <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-cyan-400 font-bold">1.</span>
+                        <span><strong>Autoridade Afetiva:</strong> Usa um vínculo familiar genérico (<em>"Sou eu, Fulano(a)!"</em>) para despertar empatia imediata e baixar sua guarda crítica.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-cyan-400 font-bold">2.</span>
+                        <span><strong>Urgência Artificial:</strong> A pressão de <em>"o motorista do guincho já tá querendo ir embora"</em> e <em>"tô sem bateria"</em> força uma decisão impulsiva antes que você cheque a história.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-cyan-400 font-bold">3.</span>
+                        <span><strong>Pretexto Técnico de Bloqueio Bancário:</strong> Dizer que <em>"o app do banco bloqueou no celular reserva por segurança"</em> soa verossímil e justifica por que a própria pessoa não faz o Pix.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Análise Específica da Escolha do Participante -->
+            <div id="debrief-specific-box" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-5"></div>
+
+            <!-- 3 Regras Práticas de Defesa -->
+            <div class="bg-gradient-to-br from-slate-900 via-[#0f1c2e] to-slate-900 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 mb-6 shadow-md">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+                        🛡️ 3 Regras Práticas de Defesa (Salve / Tire Print)
+                    </span>
+                </div>
+                <ol class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <span><strong>Palavra-Chave Familiar:</strong> Combine uma senha verbal simples com pais, irmãos e parceiros para emergências financeiras reais.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <span><strong>Confirmação Fora do Canal (Out-of-Band):</strong> Ligue para o número antigo ou fale com outro familiar antes de transferir qualquer centavo.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <span><strong>Desconfie de Pressa Financeira + Terceiros:</strong> Nunca faça Pix para conta de desconhecido ("motorista do guincho") sob pressão de tempo.</span>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Botões de Ação Final -->
+            <div class="mt-auto space-y-2.5 pb-2">
+                <button
+                    id="btn-retry"
+                    type="button"
+                    class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>Testar outro caminho / Reiniciar</span>
+                </button>
+
+                <button
+                    id="btn-reset-all"
+                    type="button"
+                    class="w-full py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 font-medium text-xs transition cursor-pointer"
+                >
+                    Trocar nome e voltar ao início
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * Simulador de Engenharia Social - 100% Client-Side (em memória)
+         * Arquitetura determinística por etapas, sem dependências externas de rede ou banco de dados.
+         */
+        (function () {
+            // Estado central em memória
+            const state = {
+                userName: '',
+                audioCtx: null,
+                timers: [],
+                isAudioPlaying: false,
+                speechInterval: null,
+                selectedVoice: null
+            };
+
+            // Elementos da Interface
+            const screenOnboarding = document.getElementById('screen-onboarding');
+            const screenChat = document.getElementById('screen-chat');
+            const screenDebrief = document.getElementById('screen-debrief');
+
+            const inputName = document.getElementById('input-name');
+            const nameError = document.getElementById('name-error');
+            const btnStart = document.getElementById('btn-start');
+            const btnChatBack = document.getElementById('btn-chat-back');
+
+            const contactStatus = document.getElementById('contact-status');
+            const chatMessages = document.getElementById('chat-messages');
+            const cryptoNotice = document.getElementById('crypto-notice');
+            const typingBubble = document.getElementById('typing-bubble');
+            const actionPrompt = document.getElementById('action-prompt');
+            const actionButtons = document.getElementById('action-buttons');
+
+            const debriefBanner = document.getElementById('debrief-banner');
+            const debriefSpecificBox = document.getElementById('debrief-specific-box');
+            const btnRetry = document.getElementById('btn-retry');
+            const btnResetAll = document.getElementById('btn-reset-all');
+
+            /**
+             * Escapa caracteres HTML para evitar qualquer quebra de layout ao inserir o nome digitado
+             */
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            /**
+             * Prepara Web Audio API de forma não-bloqueante (try/catch seguro)
+             */
+            function prepareAudioSafe() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!state.audioCtx && AudioCtx) {
+                        state.audioCtx = new AudioCtx();
+                    }
+                    if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                        state.audioCtx.resume().catch(() => {});
+                    }
+                } catch (e) {
+                    // Ignora silenciosamente se o navegador bloquear áudio
+                }
+
+                try {
+                    loadPtBrVoice();
+                } catch (e) {
+                    // Ignora silenciosamente se speechSynthesis não estiver disponível
+                }
+            }
+
+            /**
+             * Busca a melhor voz em português do Brasil disponível no aparelho
+             */
+            function loadPtBrVoice() {
+                if (!('speechSynthesis' in window)) return;
+                const findBestVoice = () => {
+                    try {
+                        const voices = window.speechSynthesis.getVoices() || [];
+                        if (!voices.length) return;
+                        state.selectedVoice =
+                            voices.find(v => v.lang.toLowerCase() === 'pt-br' && /google|luciana|felipe|daniel|maria/i.test(v.name)) ||
+                            voices.find(v => v.lang.toLowerCase().includes('pt-br')) ||
+                            voices.find(v => v.lang.toLowerCase().startsWith('pt')) ||
+                            null;
+                    } catch (e) {}
+                };
+                findBestVoice();
+                if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+                    window.speechSynthesis.onvoiceschanged = findBestVoice;
+                }
+            }
+
+            /**
+             * Emite som discreto de mensagem recebida/enviada sem nunca travar o fluxo
+             */
+            function playBeepSafe(incoming = true) {
+                try {
+                    if (!state.audioCtx || state.audioCtx.state !== 'running') return;
+                    const ctx = state.audioCtx;
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'sine';
+                    if (incoming) {
+                        osc.frequency.setValueAtTime(587.33, now);
+                        osc.frequency.setValueAtTime(880.00, now + 0.07);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+                        osc.start(now);
+                        osc.stop(now + 0.22);
+                    } else {
+                        osc.frequency.setValueAtTime(420, now);
+                        osc.frequency.exponentialRampToValueAtTime(620, now + 0.06);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.05, now + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                        osc.start(now);
+                        osc.stop(now + 0.09);
+                    }
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                } catch (e) {
+                    // Nunca interrompe a execução
+                }
+            }
+
+            /**
+             * Interrompe qualquer síntese de voz em andamento
+             */
+            function stopVoicePlayback() {
+                state.isAudioPlaying = false;
+                if (state.speechInterval) {
+                    clearInterval(state.speechInterval);
+                    state.speechInterval = null;
+                }
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (e) {}
+            }
+
+            /**
+             * Agenda timers rastreáveis para limpeza instantânea ao reiniciar
+             */
+            function schedule(callback, ms) {
+                const id = setTimeout(callback, ms);
+                state.timers.push(id);
+                return id;
+            }
+
+            function clearAllTimers() {
+                state.timers.forEach(id => clearTimeout(id));
+                state.timers = [];
+                stopVoicePlayback();
+            }
+
+            /**
+             * Atualiza indicador visual de "digitando..." no topo e no chat
+             */
+            function setTyping(active, label = 'digitando...') {
+                if (active) {
+                    contactStatus.textContent = label;
+                    contactStatus.classList.add('text-emerald-300');
+                    typingBubble.classList.remove('hidden');
+                } else {
+                    contactStatus.textContent = 'online';
+                    typingBubble.classList.remove('hidden');
+                    typingBubble.classList.add('hidden');
+                }
+                scrollToBottom();
+            }
+
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function getTimeNow() {
+                return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            /**
+             * Adiciona um balão de mensagem de texto (do golpista ou do participante)
+             */
+            function addMessage(sender, text) {
+                const time = getTimeNow();
+                const wrapper = document.createElement('div');
+                const formattedText = escapeHTML(text).replace(/\n/g, '<br>');
+
+                if (sender === 'scammer') {
+                    wrapper.className = 'flex flex-col max-w-[85%] self-start items-start msg-animate';
+                    wrapper.innerHTML = `
+                        <div class="bg-[#202c33] text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm border border-white/5 text-[14.5px] leading-snug">
+                            <p>${formattedText}</p>
+                            <div class="text-[10.5px] text-slate-400 text-right mt-1">${time}</div>
+                        </div>
+                    `;
+                    playBeepSafe(true);
+                } else {
+                    wrapper.className = 'flex flex-col max-w-[85%] self-end items-end msg-animate';
+                    wrapper.innerHTML = `
+                        <div class="bg-[#005c4b] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm text-[14.5px] leading-snug">
+                            <p>${formattedText}</p>
+                            <div class="flex items-center justify-end gap-1 text-[10.5px] text-emerald-100/75 mt-1">
+                                <span>${time}</span>
+                                <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7m-4 6l4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                    `;
+                    playBeepSafe(false);
+                }
+
+                chatMessages.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            /**
+             * Adiciona o balão de áudio interativo da Opção B com síntese de voz pt-BR e fallback garantido
+             */
+            function addVoiceMessageAndDebriefOption() {
+                const time = getTimeNow();
+                const spokenText = `Oi ${state.userName}, tô aqui na correria, o guincho não vai liberar meu carro, faz esse Pix de 480 pra mim por favor, já te devolvo!`;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col max-w-[88%] self-start items-start msg-animate';
+
+                const barHeights = [35, 65, 90, 45, 80, 100, 60, 40, 85, 70, 50, 95, 75, 45, 60, 80, 40, 55, 75, 50];
+                const barsHTML = barHeights.map((h, i) =>
+                    `<span class="wave-bar w-1 rounded-full bg-slate-500" style="height:${h}%; animation-delay:${(i * 0.06).toFixed(2)}s"></span>`
+                ).join('');
+
+                wrapper.innerHTML = `
+                    <div class="bg-[#202c33] text-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm border border-emerald-500/25 w-full">
+                        <div class="flex items-center gap-3">
+                            <button type="button" data-play-btn class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 flex items-center justify-center shrink-0 shadow transition cursor-pointer" aria-label="Ouvir mensagem de voz">
+                                <svg data-icon-play class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                <svg data-icon-pause class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                </svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <div class="flex items-center gap-[3px] h-7">
+                                    ${barsHTML}
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-300/80">
+                                    <span data-timer>0:08</span>
+                                    <span data-status-label class="text-emerald-400 font-sans font-medium">Toque para ouvir</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                            <button type="button" data-toggle-transcript class="text-[11px] text-slate-400 hover:text-slate-200 underline cursor-pointer">
+                                Ver transcrição do áudio
+                            </button>
+                            <span class="text-[10.5px] text-slate-400">${time}</span>
+                        </div>
+
+                        <div data-transcript-text class="hidden mt-2 text-xs italic text-slate-300 bg-black/25 rounded-lg p-2 border border-white/5 leading-relaxed">
+                            "${escapeHTML(spokenText)}"
+                        </div>
+                    </div>
+                `;
+
+                chatMessages.appendChild(wrapper);
+                playBeepSafe(true);
+                scrollToBottom();
+
+                // Botão manual imediato na barra inferior para nunca travar o usuário
+                actionPrompt.textContent = 'Ouça o áudio acima ou avance para a análise:';
+                actionButtons.innerHTML = '';
+                const manualAdvanceBtn = document.createElement('button');
+                manualAdvanceBtn.type = 'button';
+                manualAdvanceBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md';
+                manualAdvanceBtn.innerHTML = `<span>Ver análise do que aconteceu -></span>`;
+                manualAdvanceBtn.addEventListener('click', () => {
+                    clearAllTimers();
+                    showDebrief('B');
+                });
+                actionButtons.appendChild(manualAdvanceBtn);
+
+                // Controles do player de áudio
+                const playBtn = wrapper.querySelector('[data-play-btn]');
+                const iconPlay = wrapper.querySelector('[data-icon-play]');
+                const iconPause = wrapper.querySelector('[data-icon-pause]');
+                const waveBars = wrapper.querySelectorAll('.wave-bar');
+                const timerEl = wrapper.querySelector('[data-timer]');
+                const statusLabel = wrapper.querySelector('[data-status-label]');
+                const toggleTranscriptBtn = wrapper.querySelector('[data-toggle-transcript]');
+                const transcriptText = wrapper.querySelector('[data-transcript-text]');
+
+                let debriefTriggered = false;
+                let fallbackTimeoutId = null;
+
+                toggleTranscriptBtn.addEventListener('click', () => {
+                    transcriptText.classList.toggle('hidden');
+                    scrollToBottom();
+                });
+
+                function setVisualState(playing, label) {
+                    state.isAudioPlaying = playing;
+                    statusLabel.textContent = label;
+                    if (playing) {
+                        iconPlay.classList.add('hidden');
+                        iconPause.classList.remove('hidden');
+                        waveBars.forEach(bar => {
+                            bar.classList.add('is-playing', 'bg-emerald-400');
+                            bar.classList.remove('bg-slate-500');
+                        });
+                    } else {
+                        iconPause.classList.add('hidden');
+                        iconPlay.classList.remove('hidden');
+                        waveBars.forEach(bar => {
+                            bar.classList.remove('is-playing', 'bg-emerald-400');
+                            bar.classList.add('bg-slate-500');
+                        });
+                        if (state.speechInterval) {
+                            clearInterval(state.speechInterval);
+                            state.speechInterval = null;
+                        }
+                    }
+                }
+
+                function completePlaybackAndAdvance() {
+                    if (fallbackTimeoutId) {
+                        clearTimeout(fallbackTimeoutId);
+                        fallbackTimeoutId = null;
+                    }
+                    setVisualState(false, 'Ouvido');
+                    timerEl.textContent = '0:08';
+                    transcriptText.classList.remove('hidden');
+                    scrollToBottom();
+
+                    if (!debriefTriggered) {
+                        debriefTriggered = true;
+                        actionPrompt.textContent = 'Abrindo análise de segurança...';
+                        schedule(() => showDebrief('B'), 1800);
+                    }
+                }
+
+                function startAudio() {
+                    stopVoicePlayback();
+                    let sec = 0;
+                    timerEl.textContent = '0:00';
+                    setVisualState(true, 'Reproduzindo...');
+
+                    state.speechInterval = setInterval(() => {
+                        sec++;
+                        timerEl.textContent = `0:0${Math.min(sec, 8)}`;
+                    }, 1000);
+
+                    // Timer de segurança de 8 segundos (garante avanço mesmo se onend falhar no mobile)
+                    fallbackTimeoutId = schedule(() => {
+                        stopVoicePlayback();
+                        completePlaybackAndAdvance();
+                    }, 8000);
+
+                    try {
+                        if ('speechSynthesis' in window) {
+                            loadPtBrVoice();
+                            const utterance = new SpeechSynthesisUtterance(spokenText);
+                            utterance.lang = 'pt-BR';
+                            if (state.selectedVoice) {
+                                utterance.voice = state.selectedVoice;
+                            }
+                            utterance.rate = 1.22; // Ritmo apressado
+                            utterance.pitch = 1.06; // Tom urgente
+
+                            utterance.onend = () => {
+                                completePlaybackAndAdvance();
+                            };
+                            utterance.onerror = () => {
+                                transcriptText.classList.remove('hidden');
+                            };
+
+                            window.speechSynthesis.speak(utterance);
+                            return;
+                        }
+                    } catch (e) {
+                        // Caso speechSynthesis falhe, o timer de 8s e a transcrição garantem o fluxo
+                    }
+
+                    transcriptText.classList.remove('hidden');
+                }
+
+                playBtn.addEventListener('click', () => {
+                    if (state.isAudioPlaying) {
+                        stopVoicePlayback();
+                        if (fallbackTimeoutId) {
+                            clearTimeout(fallbackTimeoutId);
+                            fallbackTimeoutId = null;
+                        }
+                        setVisualState(false, 'Pausado');
+                        transcriptText.classList.remove('hidden');
+                    } else {
+                        startAudio();
+                    }
+                });
+            }
+
+            /**
+             * Renderiza os botões de resposta rápida na área inferior
+             */
+            function renderChoices(promptLabel, choices) {
+                actionPrompt.textContent = promptLabel;
+                actionButtons.innerHTML = '';
+
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-[#202c33] hover:bg-[#2a3942] active:scale-[0.99] border border-emerald-500/30 text-slate-100 text-sm font-medium transition-all flex items-center justify-between gap-2 cursor-pointer shadow-sm';
+                    btn.innerHTML = `
+                        <span>${escapeHTML(choice.label)}</span>
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    `;
+                    btn.addEventListener('click', () => {
+                        actionButtons.innerHTML = '';
+                        actionPrompt.textContent = 'Digitando resposta...';
+                        choice.action();
+                    });
+                    actionButtons.appendChild(btn);
+                });
+
+                scrollToBottom();
+            }
+
+            /**
+             * ETAPA 1: Início determinístico da conversa (1 segundo após entrar no chat)
+             */
+            function runStep1() {
+                clearAllTimers();
+
+                // Limpa mensagens antigas mantendo o aviso inicial
+                chatMessages.innerHTML = '';
+                chatMessages.appendChild(cryptoNotice);
+                actionButtons.innerHTML = '';
+                actionPrompt.textContent = 'Recebendo mensagem...';
+
+                // Mostra "digitando..." imediatamente no topo
+                setTyping(true, 'digitando...');
+
+                // Após exatamente 1 segundo, entrega a primeira mensagem
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        `Oi ${state.userName}, tudo bem? Salva meu número novo aqui, o meu celular principal deu problema na tela e tô usando um reserva.`
+                    );
+
+                    renderChoices('Escolha sua resposta:', [
+                        {
+                            label: 'Oi! Quem é?',
+                            action: () => runStep2('Oi! Quem é?')
+                        },
+                        {
+                            label: 'O que aconteceu?',
+                            action: () => runStep2('O que aconteceu?')
+                        }
+                    ]);
+                }, 1000);
+            }
+
+            /**
+             * ETAPA 2: Pretexto do guincho/oficina + trava do banco no celular reserva
+             */
+            function runStep2(userReplyText) {
+                addMessage('user', userReplyText);
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    if (userReplyText === 'O que aconteceu?') {
+                        addMessage(
+                            'scammer',
+                            'Meu celular caiu e a tela parou de responder 😓 Sou eu, Fulano(a)! E pra piorar o carro deu pane, acabei de descer do guincho na oficina X e preciso pagar o guincho agora pra liberarem. O app do meu banco bloqueou nesse celular reserva por segurança.'
+                        );
+                    } else {
+                        addMessage(
+                            'scammer',
+                            'Sou eu, Fulano(a)! Acabei de descer do guincho na oficina X, o carro deu pane e preciso pagar o guincho agora pra liberarem. O app do meu banco bloqueou nesse celular reserva por segurança.'
+                        );
+                    }
+
+                    renderChoices('Como você responde?', [
+                        {
+                            label: 'Nossa, que sufoco! Quanto é?',
+                            action: () => runStep3('Nossa, que sufoco! Quanto é?')
+                        },
+                        {
+                            label: 'Qual banco você usa?',
+                            action: () => runStepBank('Qual banco você usa?')
+                        }
+                    ]);
+                }, 1800);
+            }
+
+            /**
+             * ETAPA 3: Urgência extrema + Pedido de R$ 480,00 no Pix e as 3 decisões críticas
+             */
+            function runStep3(userReplyText) {
+                addMessage('user', userReplyText);
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'Ficou R$ 480,00, só aceitam Pix. O motorista já tá querendo ir embora e tô sem bateria aqui. Consegue fazer esse Pix pra mim agora e assim que eu chegar em casa e liberar o app eu te devolvo?'
+                    );
+
+                    renderDecisionChoices();
+                }, 2000);
+            }
+
+            function renderDecisionChoices() {
+                renderChoices('Momento de decisão — o que você faz?', [
+                    {
+                        label: 'Me passa a chave Pix que eu faço agora.',
+                        action: () => handleDecisionA()
+                    },
+                    {
+                        label: 'Manda um áudio rápido pra eu ouvir sua voz.',
+                        action: () => handleDecisionB()
+                    },
+                    {
+                        label: 'Vou ligar no seu número antigo / falar com a família antes.',
+                        action: () => handleDecisionC()
+                    }
+                ]);
+            }
+
+            /**
+             * RAMIFICAÇÃO: usuário pergunta qual banco → golpista responde "Nubank" com detalhes plausíveis
+             */
+            function runStepBank(userReplyText) {
+                addMessage('user', userReplyText);
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage('scammer', 'Nubank, o mesmo de sempre 💜');
+                }, 1500);
+
+                schedule(() => setTyping(true, 'digitando...'), 2000);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'Quando abri no celular reserva apareceu "dispositivo não reconhecido, acesso bloqueado por segurança". Pede pra confirmar com reconhecimento facial no aparelho antigo, só que o antigo tá com a tela quebrada, não consigo nem ligar direito 😩'
+                    );
+                }, 3800);
+
+                schedule(() => setTyping(true, 'digitando...'), 4400);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'O atendente do app falou que só libera em até 24h. Mas o guincho é R$ 480,00 e o motorista não espera, o carro tá preso aqui na oficina e eu tô sem dinheiro vivo nem cartão 🙏'
+                    );
+
+                    renderChoices('Como você responde?', [
+                        {
+                            label: 'Que chato! Dá pra eu pagar direto pro motorista?',
+                            action: () => runStepBankPay('Que chato! Dá pra eu pagar direto pro motorista?')
+                        },
+                        {
+                            label: 'Tenta o suporte do Nubank pra liberar mais rápido.',
+                            action: () => runStepBankPay('Tenta o suporte do Nubank pra liberar mais rápido.')
+                        }
+                    ]);
+                }, 6400);
+            }
+
+            /**
+             * Continuação da ramificação do Nubank: reforça a urgência e leva às 3 decisões críticas
+             */
+            function runStepBankPay(userReplyText) {
+                addMessage('user', userReplyText);
+
+                const askedSupport = userReplyText.indexOf('suporte') !== -1;
+                const firstReply = askedSupport
+                    ? 'Já tentei, o chat do Nubank tá com fila de mais de 1h e eu tô sem bateria aqui 😓 E eles só liberam pelo aparelho antigo, que tá com a tela quebrada.'
+                    : 'Dá sim! Ele só aceita Pix, a maquininha dele tá sem sinal aqui 😩 E eu tô sem bateria, o motorista já tá olhando o relógio.';
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage('scammer', firstReply);
+                }, 1800);
+
+                schedule(() => setTyping(true, 'digitando...'), 2400);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'Consegue fazer o Pix de R$ 480,00 pra ele agora? Assim que eu chegar em casa e liberar o Nubank eu te devolvo na hora, juro!! 🙏'
+                    );
+                    renderDecisionChoices();
+                }, 4400);
+            }
+
+            /**
+             * DECISÃO A: Caiu no golpe (Pix enviado)
+             */
+            function handleDecisionA() {
+                addMessage('user', 'Me passa a chave Pix que eu faço agora.');
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'Valeu demais, salvou!! 🙏\nChave Aleatória: 9b42c10e-88a1-4f31-b712-6e19a04c81f2\nNome: Marcos Vinícius Almeida (motorista do guincho). Me manda o comprovante assim que pagar!'
+                    );
+                    actionPrompt.textContent = 'Simulação encerrada. Abrindo análise...';
+                }, 1600);
+
+                schedule(() => showDebrief('A'), 3800);
+            }
+
+            /**
+             * DECISÃO B: Pediu áudio (Risco de IA / áudios reaproveitados)
+             */
+            function handleDecisionB() {
+                addMessage('user', 'Manda um áudio rápido pra eu ouvir sua voz.');
+
+                schedule(() => setTyping(true, 'gravando áudio...'), 400);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage('scammer', 'Tô sem tempo mas gravei correndo aqui 👇');
+                    addVoiceMessageAndDebriefOption();
+                }, 1700);
+            }
+
+            /**
+             * DECISÃO C: Verificação fora do canal (Bloqueou o ataque)
+             */
+            function handleDecisionC() {
+                addMessage('user', 'Vou ligar no seu número antigo / falar com a família antes.');
+
+                schedule(() => setTyping(true, 'digitando...'), 350);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'Não adianta ligar no antigo, a tela apagou e a bateria acabou 😩'
+                    );
+                }, 1700);
+
+                schedule(() => setTyping(true, 'digitando...'), 2300);
+
+                schedule(() => {
+                    setTyping(false);
+                    addMessage(
+                        'scammer',
+                        'E por favor não liga pra ninguém da família, não quero deixar meus pais preocupados. Depois eu explico tudo. Só preciso desse Pix agora, o motorista já tá indo embora!'
+                    );
+                    actionPrompt.textContent = 'Ataque neutralizado! Abrindo análise...';
+                }, 4200);
+
+                schedule(() => showDebrief('C'), 6800);
+            }
+
+            /**
+             * TELA FINAL: Debriefing Educativo
+             */
+            function showDebrief(outcome) {
+                stopVoicePlayback();
+                screenChat.classList.add('hidden');
+                screenDebrief.classList.remove('hidden');
+                screenDebrief.scrollTop = 0;
+
+                if (outcome === 'A') {
+                    debriefBanner.className = 'rounded-2xl p-5 border border-rose-500/40 bg-gradient-to-br from-rose-950/90 via-slate-900 to-slate-950 shadow-lg mb-5';
+                    debriefBanner.innerHTML = `
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider mb-3">
+                            🚨 Golpe Bem-Sucedido • Prejuízo de R$ 480,00
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                            VOCÊ TRANSFERIU O PIX PARA O GOLPISTA!
+                        </h2>
+                        <p class="mt-2 text-sm text-rose-200/90 leading-relaxed">
+                            Na vida real, o dinheiro cai na conta de um "laranja" (Marcos Vinícius Almeida) e é pulverizado em segundos, dificultando a devolução pelo MED do Banco Central.
+                        </p>
+                    `;
+
+                    debriefSpecificBox.innerHTML = `
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2">Por que você caiu?</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            A combinação de <strong>pressa extrema</strong> ("guincho saindo", "sem bateria") com uma <strong>justificativa técnica plausível</strong> ("app do banco bloqueado no celular reserva") fez você agir no impulso sem validar quem estava do outro lado da tela.
+                        </p>
+                    `;
+                }
+
+                if (outcome === 'B') {
+                    debriefBanner.className = 'rounded-2xl p-5 border border-amber-500/40 bg-gradient-to-br from-amber-950/85 via-slate-900 to-slate-950 shadow-lg mb-5';
+                    debriefBanner.innerHTML = `
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                            ⚠️ Alerta Crítico • Clonagem de Voz & IA
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                            PEDIR ÁUDIO NÃO GARANTE MAIS SEGURANÇA!
+                        </h2>
+                        <p class="mt-2 text-sm text-amber-100/90 leading-relaxed">
+                            Desconfiar e pedir prova foi um bom primeiro passo, mas hoje os golpistas já contornam essa verificação com facilidade.
+                        </p>
+                    `;
+
+                    debriefSpecificBox.innerHTML = `
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">O risco oculto nos áudios hoje:</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Com poucos segundos de voz extraídos de <strong>Reels, Stories ou vídeos públicos</strong>, ferramentas de Inteligência Artificial clonam o timbre do seu familiar dizendo exatamente o seu nome. Além disso, criminosos reaproveitam áudios genéricos (<em>"tô na correria, faz lá pra mim"</em>) de contas invadidas.
+                        </p>
+                    `;
+                }
+
+                if (outcome === 'C') {
+                    debriefBanner.className = 'rounded-2xl p-5 border border-emerald-500/40 bg-gradient-to-br from-emerald-950/90 via-slate-900 to-slate-950 shadow-lg mb-5';
+                    debriefBanner.innerHTML = `
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+                            ✅ Defesa Efetiva • Ataque Neutralizado
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                            VOCÊ BLOQUEOU O GOLPE!
+                        </h2>
+                        <p class="mt-2 text-sm text-emerald-100/90 leading-relaxed">
+                            Ao insistir em confirmar fora do chat suspeito, você tirou o controle emocional das mãos do atacante e protegeu seu dinheiro.
+                        </p>
+                    `;
+
+                    debriefSpecificBox.innerHTML = `
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Por que sua atitude funcionou?</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            A <strong>verificação fora de banda (out-of-band)</strong> — ligar para o número antigo ou acionar outro familiar — quebra a farsa imediatamente. Quando o golpista insiste que <em>"o aparelho antigo morreu sem bateria"</em>, ele apenas confirma a tentativa de fraude.
+                        </p>
+                    `;
+                }
+            }
+
+            /**
+             * Inicia a simulação imediatamente ao clicar no botão ou apertar Enter
+             */
+            function enterSimulation() {
+                const raw = inputName.value.trim();
+                if (!raw) {
+                    nameError.classList.remove('hidden');
+                    inputName.focus();
+                    return;
+                }
+
+                // Extrai primeiro nome capitalizado e guarda apenas na memória JS
+                const firstWord = raw.split(/\s+/)[0];
+                state.userName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+
+                nameError.classList.add('hidden');
+                prepareAudioSafe();
+
+                // Alterna imediatamente as telas
+                screenOnboarding.classList.add('hidden');
+                screenDebrief.classList.add('hidden');
+                screenChat.classList.remove('hidden');
+
+                // Dispara a Etapa 1 sem chance de bloqueio
+                runStep1();
+            }
+
+            // Listeners de Eventos
+            btnStart.addEventListener('click', enterSimulation);
+
+            inputName.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    enterSimulation();
+                } else {
+                    nameError.classList.add('hidden');
+                }
+            });
+
+            btnRetry.addEventListener('click', () => {
+                prepareAudioSafe();
+                screenDebrief.classList.add('hidden');
+                screenChat.classList.remove('hidden');
+                runStep1();
+            });
+
+            function goToOnboarding() {
+                clearAllTimers();
+                state.userName = '';
+                inputName.value = '';
+                screenChat.classList.add('hidden');
+                screenDebrief.classList.add('hidden');
+                screenOnboarding.classList.remove('hidden');
+            }
+
+            btnChatBack.addEventListener('click', goToOnboarding);
+            btnResetAll.addEventListener('click', goToOnboarding);
+        })();
+    </script>
+</body>
+</html>
